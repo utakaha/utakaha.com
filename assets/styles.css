@@ -23,11 +23,21 @@ body {
   font-family: "Noto Sans JP", sans-serif;
   font-weight: 400;
   font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 img {
   max-width: 100%;
   height: auto;
+}
+
+.content p {
+  margin-bottom: 2rem;
+}
+
+.content p:not(li p) {
+  line-height: 1.85;
 }
 
 .content img {
