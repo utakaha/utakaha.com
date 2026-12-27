@@ -140,7 +140,8 @@ class App
   end
 end
 ```
-`Rack::Response#location=` などのセッターもRack::Response::Helpersモジュールとして提供されています。
+`Rack::Response`は`Rack::Response::Helpers`を取り込んでいます。このモジュールが定義する`location=`を使うと、レスポンスの`Location`ヘッダーにURLを設定できます。
+
 ```ruby
 response.location = "https://example.com"
 ```
