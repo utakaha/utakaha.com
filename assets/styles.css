@@ -28,8 +28,21 @@ body {
 }
 
 pre, code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 15px;
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
+}
+
+pre {
+  line-height: 1.5;
+}
+
+code:not(pre code) {
+  font-size: 16px;
+  background-color: #eef1f5;
+  padding: .1em .35em;
+  border-radius: 4px;
 }
 
 img {
