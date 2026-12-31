@@ -65,7 +65,7 @@ img {
   margin-left: auto;
 }
 
-.content > p > img[src="/assets/images/bror-workbench.jpg"] {
+.content > p > img.portrait {
   width: 60%;
 }
 
@@ -194,7 +194,7 @@ li {
 
 @media (max-width: 600px) {
   .content > p > img,
-  .content > p > img[src="/assets/images/bror-workbench.jpg"] {
+  .content > p > img.portrait {
     width: 100%;
   }
 

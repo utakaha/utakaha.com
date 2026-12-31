@@ -2,7 +2,6 @@ require 'digest'
 
 class PhotoAssets
   WIDTHS = [360, 480, 640, 800, 960, 1280, 1600, 1872].freeze
-  BROR = '/assets/images/bror-workbench.jpg'
 
   def initialize(directory)
     @directory = directory
@@ -18,13 +17,13 @@ class PhotoAssets
     warn message
   end
 
-  def attributes(src, width)
+  def attributes(src, width, portrait:)
     return unless @convert && src.match?(/\.(?:jpe?g|png|webp)\z/i)
 
     srcset = @variants[src] ||= generate(src, width)
     return if srcset.empty?
 
-    desktop = src == BROR ? 'calc(60vw - 1.2rem), 468px' : 'calc(80vw - 1.6rem), 624px'
+    desktop = portrait ? 'calc(60vw - 1.2rem), 468px' : 'calc(80vw - 1.6rem), 624px'
     sizes = "(max-width: 600px) calc(100vw - 2rem), (max-width: 812px) #{desktop}"
     %( srcset="#{srcset}" sizes="#{sizes}")
   end

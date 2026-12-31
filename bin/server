@@ -33,7 +33,7 @@ end
 def build_site(build_mutex, cards)
   build_mutex.synchronize do
     puts "[server] Building public/..."
-    Build.new.start(cards)
+    Build.new.start(cards, preview: true)
     puts "[server] Build finished."
   rescue StandardError => error
     warn "[server] Build failed: #{error.class}: #{error.message}"
@@ -75,6 +75,11 @@ server_config = {
 }
 
 server = WEBrick::HTTPServer.new(server_config)
+FontAssets::FACES.each do |face|
+  path = "/assets/#{face}.ttf"
+  server.mount(path, WEBrick::HTTPServlet::DefaultFileHandler, File.join(ROOT_PATH, path))
+end
+
 trap("INT") do
   watcher.kill
   server.shutdown

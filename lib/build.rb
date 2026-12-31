@@ -39,7 +39,9 @@ class Render < Redcarpet::Render::HTML
     if size&.all?(&:positive?)
       width, height = size
       attributes << %( width="#{width}" height="#{height}")
-      attributes << @photos.attributes(src, width).to_s if @photos
+      portrait = height > width
+      attributes << ' class="portrait"' if portrait
+      attributes << @photos.attributes(src, width, portrait: portrait).to_s if @photos
       if @first_photo && @paragraphs <= 1
         attributes << ' fetchpriority="high"'
       end
@@ -92,7 +94,7 @@ class Build
   FEED_TITLE = '@utakaha'
   FEED_AUTHOR = 'utakaha'
 
-  def start(cards = LinkCards.new)
+  def start(cards = LinkCards.new, preview: false)
     Dir.mktmpdir do |directory|
       @posts = Post.all(cards, PhotoAssets.new(directory))
       remove_public_dir
@@ -104,7 +106,7 @@ class Build
     build_atom_feed
     build_cloudflare_pages_redirects
     build_404_page
-    FontAssets.new(public_dir).build
+    FontAssets.new(public_dir).build(preview: preview)
   end
 
   private

@@ -10,14 +10,9 @@ class FontAssets
     @assets = File.join(public_dir, 'assets')
   end
 
-  def build
+  def build(preview: false)
     pages = Dir[File.join(@public_dir, '**/*.html')]
-    text = pages.map { |path| page_text(File.read(path)) }.join
-    names = Dir.mktmpdir do |dir|
-      characters = File.join(dir, 'characters.txt')
-      File.write(characters, text.chars.uniq.sort.join)
-      FACES.to_h { |face| [face, generate(face, characters, dir)] }
-    end
+    names = preview ? FACES.to_h { |face| [face, "#{face}.ttf"] } : subsets(pages)
 
     css_path = File.join(@assets, 'styles.css')
     css = File.read(css_path)
@@ -39,6 +34,15 @@ class FontAssets
   end
 
   private
+
+  def subsets(pages)
+    text = pages.map { |path| page_text(File.read(path)) }.join
+    Dir.mktmpdir do |dir|
+      characters = File.join(dir, 'characters.txt')
+      File.write(characters, text.chars.uniq.sort.join)
+      FACES.to_h { |face| [face, generate(face, characters, dir)] }
+    end
+  end
 
   def page_text(html)
     html = html.gsub(/<!--.*?-->|<(script|style)\b[^>]*>.*?<\/\1>/im, '')
