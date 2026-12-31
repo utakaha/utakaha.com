@@ -58,16 +58,68 @@ img {
   line-height: 1.85;
 }
 
-.content img {
+.content > p > img {
   display: block;
+  width: 80%;
   margin-right: auto;
   margin-left: auto;
+}
+
+.content > p > img[src="/assets/images/bror-workbench.jpg"] {
+  width: 60%;
+}
+
+.content > p > img + img {
+  margin-top: 2rem;
 }
 
 a {
   color: #1a73e8;
   text-decoration: none;
   word-break: break-all;
+}
+
+.link-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #C4DAFC;
+  border-radius: 6px;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.content .link-card img {
+  flex: none;
+  margin: 0;
+  width: 112px;
+  height: 112px;
+  padding: 8px;
+  box-sizing: border-box;
+  object-fit: contain;
+  background-color: #fff;
+  border: 1px solid #eef1f5;
+  border-radius: 4px;
+}
+
+.content .link-card img.link-card-wide-image {
+  width: 200px;
+}
+
+.link-card small {
+  display: block;
+  color: #666;
+}
+
+.link-card:hover {
+  background-color: #f5f9ff;
+  border-color: #1a73e8;
+}
+
+.link-card:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 3px;
 }
 
 li {
@@ -141,6 +193,28 @@ li {
 }
 
 @media (max-width: 600px) {
+  .content > p > img,
+  .content > p > img[src="/assets/images/bror-workbench.jpg"] {
+    width: 100%;
+  }
+
+  .link-card {
+    gap: .75rem;
+    padding: .75rem;
+    font-size: 16px;
+  }
+
+  .content .link-card img {
+    width: 80px;
+    height: 80px;
+  }
+
+  .content .link-card img.link-card-wide-image {
+    width: 40%;
+    height: auto;
+    padding: 0;
+  }
+
   .header {
     text-align: left;
   }

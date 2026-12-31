@@ -7,9 +7,59 @@ require 'yaml'
 
 require_relative 'template_renderer'
 require_relative 'post'
+require_relative 'link_cards'
 
 class Render < Redcarpet::Render::HTML
   include Rouge::Plugins::Redcarpet
+
+  def initialize(cards = LinkCards.new)
+    super()
+    @cards = cards
+  end
+
+  def paragraph(text)
+    url = CGI.unescapeHTML(text.strip)
+    uri = http_uri(url)
+    return "\n<p>#{text}</p>\n" unless uri
+
+    link_card(url, uri.host.delete_prefix('www.'))
+  end
+
+  private
+
+  def link_card(url, host)
+    card = @cards.fetch(url)
+    return %(<p><a href="#{CGI.escapeHTML(url)}">#{CGI.escapeHTML(url)}</a></p>\n) if card.empty?
+
+    title = card.fetch('title', url)
+    <<~HTML
+
+      <p><a href="#{CGI.escapeHTML(url)}" class="link-card">
+        #{card_image(card, title)}<span>
+          <span>#{CGI.escapeHTML(title)}</span>
+          <small>#{CGI.escapeHTML(host)}</small>
+        </span>
+      </a></p>
+    HTML
+  end
+
+  def http_uri(url)
+    return unless url.is_a?(String) && url.match?(%r{\Ahttps?://}i)
+
+    uri = URI.parse(url)
+    uri if uri.host && !uri.host.empty? && !uri.userinfo && uri.port.between?(1, 65_535)
+  rescue URI::InvalidURIError
+    nil
+  end
+
+  def card_image(card, title)
+    image = card['image']
+    return '' unless http_uri(image)
+
+    css = card['wide'] ? ' class="link-card-wide-image"' : ''
+    alt = CGI.escapeHTML(card.fetch('alt', title))
+    %(<img src="#{CGI.escapeHTML(image)}" alt="#{alt}"#{css}>\n  )
+  end
 end
 
 class Build
@@ -19,7 +69,8 @@ class Build
   FEED_TITLE = '@utakaha'
   FEED_AUTHOR = 'utakaha'
 
-  def start
+  def start(cards = LinkCards.new)
+    @posts = Post.all(cards)
     remove_public_dir
     build_assets
     build_index_page
@@ -48,7 +99,7 @@ class Build
   end
   
   def posts
-    @posts ||= Post.all
+    @posts
   end
 
   def build_index_page

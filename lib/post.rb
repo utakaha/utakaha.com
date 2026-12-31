@@ -29,13 +29,13 @@ class Post
 
   def summary
     text = CGI.unescapeHTML(content.gsub(/<[^>]+>/, ' ')).gsub(/\s+/, ' ').strip
-    return text if text.length <= SUMMARY_LENGTH
+    text = "#{text[0, SUMMARY_LENGTH]}..." if text.length > SUMMARY_LENGTH
 
-    "#{text[0, SUMMARY_LENGTH]}..."
+    text.gsub('&mdash;', '—')
   end
 
-  def self.all
-    markdown = Redcarpet::Markdown.new(Render, extensions = { fenced_code_blocks: true })
+  def self.all(cards = LinkCards.new)
+    markdown = Redcarpet::Markdown.new(Render.new(cards), fenced_code_blocks: true)
     post_paths = Dir.glob(File.expand_path('posts/', ROOT_PATH) + '/*')
     post_paths.map do |post_path|
       slug = File.basename(post_path, ".md")
@@ -54,7 +54,7 @@ class Post
 
       title = front_matter["title"]
       date = Date.parse(front_matter["date"])
-      content = markdown.render(content_markdown)
+      content = markdown.render(content_markdown).delete_prefix("\n")
 
       new(slug, title, date, content)
     end.sort_by { |post| post.date }.reverse

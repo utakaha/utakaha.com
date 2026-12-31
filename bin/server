@@ -11,6 +11,7 @@ WATCH_INTERVAL = 0.5
 # file operations or temporary rewrites during a single save.
 DEBOUNCE_INTERVAL = 0.2
 
+cards = LinkCards.new
 build_mutex = Mutex.new
 snapshot_mutex = Mutex.new
 
@@ -29,10 +30,10 @@ def file_snapshot
   end
 end
 
-def build_site(build_mutex)
+def build_site(build_mutex, cards)
   build_mutex.synchronize do
     puts "[server] Building public/..."
-    Build.new.start
+    Build.new.start(cards)
     puts "[server] Build finished."
   rescue StandardError => error
     warn "[server] Build failed: #{error.class}: #{error.message}"
@@ -40,7 +41,7 @@ def build_site(build_mutex)
   end
 end
 
-def start_watcher(build_mutex, snapshot_mutex)
+def start_watcher(build_mutex, snapshot_mutex, cards)
   Thread.new do
     previous_snapshot = snapshot_mutex.synchronize { file_snapshot }
 
@@ -59,14 +60,14 @@ def start_watcher(build_mutex, snapshot_mutex)
       root_prefix = "#{ROOT_PATH}/"
       changed_paths = changed_files.map { |file| file.delete_prefix(root_prefix) }
       puts "[server] Changes detected: #{changed_paths.join(', ')}"
-      build_site(build_mutex)
+      build_site(build_mutex, cards)
       previous_snapshot = snapshot_mutex.synchronize { file_snapshot }
     end
   end
 end
 
-build_site(build_mutex)
-watcher = start_watcher(build_mutex, snapshot_mutex)
+build_site(build_mutex, cards)
+watcher = start_watcher(build_mutex, snapshot_mutex, cards)
 
 server_config = {
   DocumentRoot: File.join(ROOT_PATH, 'public'),

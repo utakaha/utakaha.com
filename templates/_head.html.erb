@@ -1,6 +1,6 @@
 <meta charset="UTF-8">
 <title><%= title %></title>
-<meta name="description" content="<%= description %>">
+<meta name="description" content="<%= ERB::Util.html_escape(description) %>">
 <link rel="stylesheet" href="/assets/styles.css">
 <link rel="stylesheet" href="/assets/syntax.css">
 <link rel="alternate" type="application/atom+xml" title="@utakaha Atom Feed" href="https://utakaha.com/feed.xml">
