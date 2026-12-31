@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Noto Sans JP";
-  src: url("/assets/NotoSansJP-Regular.ttf") format("truetype");
+  src: url("/assets/NotoSansJP-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "Noto Sans JP";
-  src: url("/assets/NotoSansJP-Bold.ttf") format("truetype");
+  src: url("/assets/NotoSansJP-Bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -154,7 +154,7 @@ li {
 }
 
 .date {
-  color: #aaa;
+  color: #767676;
 }
 
 .identity {
@@ -212,6 +212,7 @@ li {
   .content .link-card img.link-card-wide-image {
     width: 40%;
     height: auto;
+    aspect-ratio: 16 / 9;
     padding: 0;
   }
 

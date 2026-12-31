@@ -8,21 +8,44 @@ require 'yaml'
 require_relative 'template_renderer'
 require_relative 'post'
 require_relative 'link_cards'
+require_relative 'image_dimensions'
+require_relative 'font_assets'
+require_relative 'photo_assets'
 
 class Render < Redcarpet::Render::HTML
   include Rouge::Plugins::Redcarpet
 
-  def initialize(cards = LinkCards.new)
+  def initialize(cards = LinkCards.new, photos = nil)
     super()
     @cards = cards
+    @photos = photos
+    @paragraphs = 0
+    @first_photo = true
   end
 
   def paragraph(text)
+    @paragraphs += 1
     url = CGI.unescapeHTML(text.strip)
     uri = http_uri(url)
     return "\n<p>#{text}</p>\n" unless uri
 
     link_card(url, uri.host.delete_prefix('www.'))
+  end
+
+  def image(src, title, alt)
+    attributes = %(src="#{CGI.escapeHTML(src)}" alt="#{CGI.escapeHTML(alt.to_s)}")
+    attributes << %( title="#{CGI.escapeHTML(title)}") if title
+    size = ImageDimensions.read(src)
+    if size&.all?(&:positive?)
+      width, height = size
+      attributes << %( width="#{width}" height="#{height}")
+      attributes << @photos.attributes(src, width).to_s if @photos
+      if @first_photo && @paragraphs <= 1
+        attributes << ' fetchpriority="high"'
+      end
+      @first_photo = false
+    end
+    "<img #{attributes}>"
   end
 
   private
@@ -58,7 +81,7 @@ class Render < Redcarpet::Render::HTML
 
     css = card['wide'] ? ' class="link-card-wide-image"' : ''
     alt = CGI.escapeHTML(card.fetch('alt', title))
-    %(<img src="#{CGI.escapeHTML(image)}" alt="#{alt}"#{css}>\n  )
+    %(<img src="#{CGI.escapeHTML(image)}" alt="#{alt}" loading="lazy"#{css}>\n  )
   end
 end
 
@@ -70,14 +93,18 @@ class Build
   FEED_AUTHOR = 'utakaha'
 
   def start(cards = LinkCards.new)
-    @posts = Post.all(cards)
-    remove_public_dir
-    build_assets
+    Dir.mktmpdir do |directory|
+      @posts = Post.all(cards, PhotoAssets.new(directory))
+      remove_public_dir
+      build_assets
+      FileUtils.cp_r("#{directory}/.", File.join(public_dir, 'assets/images'))
+    end
     build_index_page
     build_post_pages
     build_atom_feed
     build_cloudflare_pages_redirects
     build_404_page
+    FontAssets.new(public_dir).build
   end
 
   private
@@ -95,7 +122,8 @@ class Build
     assets_src_dir = File.expand_path('assets/', ROOT_PATH)
     assets_dst_dir = File.expand_path('public/assets/', ROOT_PATH)
     FileUtils.mkdir_p(assets_dst_dir)
-    FileUtils.cp_r(Dir.glob(assets_src_dir + '/*'), assets_dst_dir)
+    assets = Dir.glob(assets_src_dir + '/*').reject { |path| path.end_with?('.ttf') }
+    FileUtils.cp_r(assets, assets_dst_dir)
   end
   
   def posts
@@ -131,6 +159,7 @@ class Build
                    title: post.title, 
                    date: post.date, 
                    content: post.content,
+                   highlight: post.content.include?('<div class="highlight">'),
                    description: post.summary
                  )
       result = renderer.render

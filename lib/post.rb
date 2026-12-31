@@ -34,8 +34,7 @@ class Post
     text.gsub('&mdash;', '—')
   end
 
-  def self.all(cards = LinkCards.new)
-    markdown = Redcarpet::Markdown.new(Render.new(cards), fenced_code_blocks: true)
+  def self.all(cards = LinkCards.new, photos = nil)
     post_paths = Dir.glob(File.expand_path('posts/', ROOT_PATH) + '/*')
     post_paths.map do |post_path|
       slug = File.basename(post_path, ".md")
@@ -54,6 +53,7 @@ class Post
 
       title = front_matter["title"]
       date = Date.parse(front_matter["date"])
+      markdown = Redcarpet::Markdown.new(Render.new(cards, photos), fenced_code_blocks: true)
       content = markdown.render(content_markdown).delete_prefix("\n")
 
       new(slug, title, date, content)

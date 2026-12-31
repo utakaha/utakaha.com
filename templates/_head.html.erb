@@ -2,14 +2,16 @@
 <title><%= title %></title>
 <meta name="description" content="<%= ERB::Util.html_escape(description) %>">
 <link rel="stylesheet" href="/assets/styles.css">
+<% if locals[:highlight] %>
 <link rel="stylesheet" href="/assets/syntax.css">
+<% end %>
 <link rel="alternate" type="application/atom+xml" title="@utakaha Atom Feed" href="https://utakaha.com/feed.xml">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <link rel="icon" type="image/webp" href="/assets/images/icon.webp" sizes="128x128">
 <link rel="apple-touch-icon" href="/assets/images/icon.webp">
 
-<link rel="preload" href="/assets/NotoSansJP-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="/assets/NotoSansJP-Bold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/assets/NotoSansJP-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/NotoSansJP-Bold.woff2" as="font" type="font/woff2" crossorigin>
 
 <meta property="og:site_name" content="@utakaha" />
 <meta property="og:title" content="<%= title %>" />
